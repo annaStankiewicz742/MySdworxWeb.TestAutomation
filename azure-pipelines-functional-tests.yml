@@ -1,0 +1,230 @@
+parameters:
+- name: runAllTests
+  displayName: 'Run All Functional Tests'
+  type: boolean
+  default: true
+
+- name: runSmokeTests
+  displayName: 'Run Smoke Tests'
+  type: boolean
+  default: true
+
+- name: skipTests
+  displayName: 'Skip All Tests'
+  type: boolean
+  default: false
+
+schedules:
+- cron: "0 0 * * *"
+  displayName: Daily midnight build
+  branches:
+    include:
+    - setup-project-functionaltests
+
+trigger:
+  branches:
+    include:
+    - setup-project-functionaltests
+    - main
+    - develop
+    - release/*
+  paths:
+    include:
+    - my-sdworx.web.functionaltests/**
+    - my-sdworx.web/**
+
+name: $(SourceBranchName)_$(date:yyyyMMdd)$(rev:.r)
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+- group: MySdWorxFunctionalTestUsers  
+- name: buildConfiguration
+  value: Release
+- name: testProject
+  value: 'my-sdworx.web.functionaltests/my-sdworx.web.functionaltests.csproj'
+- name: testSettings
+  value: 'my-sdworx.web.functionaltests/functional.runsettings'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Install .NET 8 SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '8.x'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore packages'
+  inputs:
+    command: 'restore'
+    projects: 'my-sdworx.web.functionaltests/my-sdworx.web.functionaltests.csproj'
+    feedsToUse: 'select'
+    includeNuGetOrg: true
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build tests'
+  inputs:
+    command: 'build'
+    projects: 'my-sdworx.web.functionaltests/my-sdworx.web.functionaltests.csproj'
+    arguments: '--configuration $(buildConfiguration) --no-restore'
+
+- task: PowerShell@2
+  displayName: 'Debug - Check Environment Variables'
+  condition: always()
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "=== Pipeline Variables ==="
+      Write-Host "TestUser1.Username: $(TestUser1.Username)"
+      Write-Host "TestUser1.Password: $(if ('$(TestUser1.Password)' -ne 'DefaultPassword123!') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser2.Username: $(TestUser2.Username)"
+      Write-Host "TestUser2.Password: $(if ('$(TestUser2.Password)' -ne 'DefaultPassword123!') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser3.Username: $(TestUser3.Username)"
+      Write-Host "TestUser3.Password: $(if ('$(TestUser3.Password)' -ne 'DefaultPassword123!') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser3.TwoFactorSecret: $(if ('$(TestUser3.TwoFactorSecret)' -ne 'DEFAULTSECRET') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser4.Username: $(TestUser4.Username)"
+      Write-Host "TestUser4.Password: $(if ('$(TestUser4.Password)' -ne 'DefaultPassword123!') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser4.TwoFactorSecret: $(if ('$(TestUser4.TwoFactorSecret)' -ne 'DEFAULTSECRET') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser5.Username: $(TestUser5.Username)"
+      Write-Host "TestUser5.Password: $(if ('$(TestUser5.Password)' -ne 'DefaultPassword123!') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      Write-Host "TestUser5.TwoFactorSecret: $(if ('$(TestUser5.TwoFactorSecret)' -ne 'DEFAULTSECRET') { '[SET - from variable group]' } else { '[NOT SET - using placeholder]' })"
+      
+      Write-Host "=== Environment Variables ==="
+      Write-Host "Users__TestUser1__Username: $env:Users__TestUser1__Username"
+      Write-Host "Users__TestUser1__Password: $(if ($env:Users__TestUser1__Password) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser2__Username: $env:Users__TestUser2__Username"
+      Write-Host "Users__TestUser2__Password: $(if ($env:Users__TestUser2__Password) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser3__Username: $env:Users__TestUser3__Username"
+      Write-Host "Users__TestUser3__Password: $(if ($env:Users__TestUser3__Password) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser3__TwoFactorSecret: $(if ($env:Users__TestUser3__TwoFactorSecret) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser4__Username: $env:Users__TestUser4__Username"
+      Write-Host "Users__TestUser4__Password: $(if ($env:Users__TestUser4__Password) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser4__TwoFactorSecret: $(if ($env:Users__TestUser4__TwoFactorSecret) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser5__Username: $env:Users__TestUser5__Username"
+      Write-Host "Users__TestUser5__Password: $(if ($env:Users__TestUser5__Password) { '[SET]' } else { '[NOT SET]' })"
+      Write-Host "Users__TestUser5__TwoFactorSecret: $(if ($env:Users__TestUser5__TwoFactorSecret) { '[SET]' } else { '[NOT SET]' })"
+  env:
+    Users__TestUser1__Username: $(TestUser1.Username)
+    Users__TestUser1__Password: $(TestUser1.Password)
+    Users__TestUser2__Username: $(TestUser2.Username)
+    Users__TestUser2__Password: $(TestUser2.Password)
+    Users__TestUser3__Username: $(TestUser3.Username)
+    Users__TestUser3__Password: $(TestUser3.Password)
+    Users__TestUser3__TwoFactorSecret: $(TestUser3.TwoFactorSecret)
+    Users__TestUser4__Username: $(TestUser4.Username)
+    Users__TestUser4__Password: $(TestUser4.Password)
+    Users__TestUser4__TwoFactorSecret: $(TestUser4.TwoFactorSecret)
+    Users__TestUser5__Username: $(TestUser5.Username)
+    Users__TestUser5__Password: $(TestUser5.Password)
+    Users__TestUser5__TwoFactorSecret: $(TestUser5.TwoFactorSecret)
+
+- task: VSTest@3
+  displayName: 'Functional Tests - All'
+  condition: and(succeeded(), eq('${{ parameters.runAllTests }}', 'true'), ne('${{ parameters.skipTests }}', 'true'))
+  continueOnError: true
+  inputs:
+    testSelector: 'testAssemblies'
+    testAssemblyVer2: |
+      **/bin/**/MySdworx.Web.FunctionalTests.dll
+      !**/*TestAdapter.dll
+      !**/obj/**
+      !**/*Telemetry.dll
+      !**/*Microsoft*.dll
+    searchFolder: '$(System.DefaultWorkingDirectory)'
+    uiTests: true
+    runInParallel: false
+    rerunFailedTests: true
+    runSettingsFile: '$(Build.SourcesDirectory)/my-sdworx.web.functionaltests/functional.runsettings'
+    testRunTitle: 'All Functional Tests'
+    resultsFolder: '$(Agent.TempDirectory)/TestResults/All'
+    otherConsoleOptions: '/logger:console;verbosity=detailed'
+  env:
+    TestSettings__RunInHeadlessMode: true
+    TestSettings__BaseUrl: https://my.acc.sdworx.com/portal
+    TestSettings__ImplicitWait: 15
+    TestSettings__PageLoadTimeout: 90
+    TestSettings__ElementTimeout: 45
+    TestSettings__UsePipelineCredentials: true
+    # User credentials from pipeline variables
+    Users__TestUser1__Username: $(TestUser1.Username)
+    Users__TestUser1__Password: $(TestUser1.Password)
+    Users__TestUser1__TwoFactorSecret: $(TestUser1.TwoFactorSecret)
+    Users__TestUser2__Username: $(TestUser2.Username)
+    Users__TestUser2__Password: $(TestUser2.Password)
+    Users__TestUser2__TwoFactorSecret: $(TestUser2.TwoFactorSecret)
+    Users__TestUser3__Username: $(TestUser3.Username)
+    Users__TestUser3__Password: $(TestUser3.Password)
+    Users__TestUser3__TwoFactorSecret: $(TestUser3.TwoFactorSecret)
+    Users__TestUser4__Username: $(TestUser4.Username)
+    Users__TestUser4__Password: $(TestUser4.Password)
+    Users__TestUser4__TwoFactorSecret: $(TestUser4.TwoFactorSecret)
+    Users__TestUser5__Username: $(TestUser5.Username)
+    Users__TestUser5__Password: $(TestUser5.Password)
+    Users__TestUser5__TwoFactorSecret: $(TestUser5.TwoFactorSecret)
+    TF_BUILD: 'true'
+    CI: 'true'
+
+- task: VSTest@3
+  displayName: 'Functional Tests - Smoke'
+  condition: and(succeeded(), eq('${{ parameters.runSmokeTests }}', 'true'), ne('${{ parameters.skipTests }}', 'true'))
+  continueOnError: true
+  inputs:
+    testSelector: 'testAssemblies'
+    testAssemblyVer2: |
+      **/bin/**/MySdworx.Web.FunctionalTests.dll
+      !**/*TestAdapter.dll
+      !**/obj/**
+      !**/*Telemetry.dll
+      !**/*Microsoft*.dll
+    searchFolder: '$(System.DefaultWorkingDirectory)'
+    uiTests: true
+    runInParallel: false
+    rerunFailedTests: true
+    runSettingsFile: '$(Build.SourcesDirectory)/my-sdworx.web.functionaltests/functional.runsettings'
+    testRunTitle: 'Smoke Tests'
+    testFilterCriteria: 'TestCategory=smoke'
+    otherConsoleOptions: '/logger:console;verbosity=detailed'
+  env:
+    TestSettings__RunInHeadlessMode: true
+    TestSettings__BaseUrl: https://my.acc.sdworx.com/portal
+    TestSettings__ImplicitWait: 15
+    TestSettings__PageLoadTimeout: 90
+    TestSettings__ElementTimeout: 45
+    TestSettings__UsePipelineCredentials: true
+    # User credentials from pipeline variables
+    Users__TestUser1__Username: $(TestUser1.Username)
+    Users__TestUser1__Password: $(TestUser1.Password)
+    Users__TestUser1__TwoFactorSecret: $(TestUser1.TwoFactorSecret)
+    Users__TestUser2__Username: $(TestUser2.Username)
+    Users__TestUser2__Password: $(TestUser2.Password)
+    Users__TestUser2__TwoFactorSecret: $(TestUser2.TwoFactorSecret)
+    Users__TestUser3__Username: $(TestUser3.Username)
+    Users__TestUser3__Password: $(TestUser3.Password)
+    Users__TestUser3__TwoFactorSecret: $(TestUser3.TwoFactorSecret)
+    Users__TestUser4__Username: $(TestUser4.Username)
+    Users__TestUser4__Password: $(TestUser4.Password)
+    Users__TestUser4__TwoFactorSecret: $(TestUser4.TwoFactorSecret)
+    Users__TestUser5__Username: $(TestUser5.Username)
+    Users__TestUser5__Password: $(TestUser5.Password)
+    Users__TestUser5__TwoFactorSecret: $(TestUser5.TwoFactorSecret)
+    TF_BUILD: 'true'
+    CI: 'true'
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish screenshots'
+  condition: always()
+  inputs:
+    targetPath: '$(Agent.TempDirectory)'
+    artifact: 'Screenshots'
+    publishLocation: 'pipeline'
+
+- task: PublishTestResults@2
+  displayName: 'Publish all test results'
+  condition: always()
+  inputs:
+    testResultsFormat: 'VSTest'
+    testResultsFiles: '**/*.trx'
+    searchFolder: '$(Agent.TempDirectory)/TestResults'
+    mergeTestResults: true
+    failTaskOnFailedTests: false
