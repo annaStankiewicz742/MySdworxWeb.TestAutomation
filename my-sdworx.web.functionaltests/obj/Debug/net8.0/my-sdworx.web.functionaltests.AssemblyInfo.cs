@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MySdworx.Web.FunctionalTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6951352049c53fc49a49b48500ea22559ec71c93")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9275f1ee5ff436b89dc02d83223984b44d10b290")]
 [assembly: System.Reflection.AssemblyProductAttribute("MySdworx.Web.FunctionalTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MySdworx.Web.FunctionalTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
